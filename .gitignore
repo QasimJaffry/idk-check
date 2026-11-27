@@ -3,3 +3,5 @@ dist/
 .idk/
 examples/out/*.json
 site/
+.env
+.env.*
