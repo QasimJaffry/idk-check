@@ -113,6 +113,18 @@ It writes `.idk/report.md` (paste it into a PR or `$GITHUB_STEP_SUMMARY`) and `.
 
 `examples/github-action/idk.yml` is a copy-paste workflow that starts your app, runs the suite and adds the report to the PR's job summary.
 
+### Try it on real models
+
+`examples/real-models/run.mjs` runs the 36-case Nimbus suite against real chat models that answer from the retrieved docs. It asks each model twice: once with a plain prompt, and once with a prompt that allows "I don't know". That shows how much of the gap a prompt closes.
+
+```bash
+npm ci && npm run build
+export OPENROUTER_API_KEY=...      # in your own shell
+node examples/real-models/run.mjs --models <model-id>,<model-id>
+```
+
+It writes `examples/out/real-models.md` and `.json`. Free models are rate limited: the script retries, and any row with `errors` above 0 is incomplete. No results from real models are published in this repo yet.
+
 ## How replies are judged
 
 Rules first, so most runs need no LLM and cost nothing:
