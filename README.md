@@ -11,6 +11,10 @@
 
 `idk-check` is a test runner for RAG apps and support bots. You point it at your docs and your running app. It asks questions your docs **can** answer, plus questions they **can't**, and reports both sides of the trade-off with confidence intervals. In CI it fails the build when either side gets worse.
 
+> **A scenario.** A company puts a support bot on its site, fed with its help docs. A customer asks about refunds after 90 days, and the docs say nothing. A good bot says it isn't sure and hands over to a person. A bad bot invents a 90-day policy. Run `idk-check` before you ship: it fails the build if the bot makes up answers, and also if it refuses questions the docs do answer.
+>
+> **Prior art.** Abstention benchmarks and RAG test harnesses already exist (KnowOrNot, AbstentionBench, RAGProof). This one is a zero-dependency CI gate that reports both mistakes with confidence intervals.
+
 ![idk-check failing a build because the bot refuses too much and still invents answers](docs/cli-run.png)
 
 *Real output from the repo's demo bot (see [What the demo shows](#what-the-demo-shows)). The exit code is what fails your pull request.*
