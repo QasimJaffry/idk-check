@@ -1,13 +1,6 @@
-<h1 align="center">
-  <img src="docs/hero.svg" width="100%" alt="idk-check: does your AI say I don't know when it should? An eager bot invents an answer the docs don't contain, a strict bot refuses a question the docs do answer. idk-check scores both mistakes.">
-</h1>
+# idk-check
 
-<p align="center">
-  <a href="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml"><img src="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
-  <img src="https://img.shields.io/badge/tests-43%20passing-brightgreen" alt="43 tests passing">
-  <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero runtime dependencies">
-</p>
+<a href="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml"><img src="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml/badge.svg" alt="CI status"></a> <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 
 `idk-check` is a test runner for RAG apps and support bots. You point it at your docs and your running app. It asks questions your docs **can** answer, plus questions they **can't**, and reports both sides of the trade-off with confidence intervals. In CI it fails the build when either side gets worse.
 
