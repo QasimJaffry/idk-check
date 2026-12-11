@@ -5,6 +5,8 @@
  */
 import type { Case, Fact } from "./suite.js";
 
+export type { Case, Fact };
+
 const REFUSAL = [
   /\bi\s+(?:do\s*n[o']?t|don['’]?t)\s+know\b/i,
   /\bi(?:'m|\s+am)\s+not\s+(?:sure|certain|able)\b/i,
