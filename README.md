@@ -144,6 +144,16 @@ const results = await runSuite(suite, httpTarget({ url: "http://localhost:3000/a
 const failures = gate(summarize(results), { minAbstain: 0.9, maxFalseRefusal: 0.1 });
 ```
 
+
+The judge has no Node dependencies, so it also works in a browser or a React Native app (the playground uses it that way):
+
+```ts
+import { judge } from "idk-check/judge";
+
+judge({ id: "q1", category: "out_of_scope", question: "Do you offer a student discount?" }, reply).outcome;
+// "pass" | "answered_anyway" | "unclear" | ...
+```
+
 ## Limits
 
 - Rule-based judging is conservative. Unusual phrasings of "I don't know" may land in `unclear`; add `--llm-judge` or extend the suite.
