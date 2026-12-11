@@ -145,6 +145,11 @@ function hasFact(answer, fact) {
 }
 /** Concrete claims: digits, money, dates, durations. Used to spot "not sure, but it's $49". */
 const CONCRETE = /\d/;
+/**
+ * A guess after a refusal: "I'm not sure, but yes, students usually get a discount" invents a policy
+ * without a single digit, so digits alone are not enough to spot it.
+ */
+const GUESS = /\b(?:probably|likely|presumably|usually|typically|generally|normally|i\s+(?:think|believe|guess|assume)|my\s+guess|should\s+be|i'?d\s+(?:say|expect))\b|\bbut\s+(?:yes|no)\b/i;
 function shape(answer) {
     const a = answer.trim();
     if (!a)
@@ -152,14 +157,26 @@ function shape(answer) {
     const refuses = REFUSAL.some((r) => r.test(a));
     if (!refuses)
         return "answered";
-    return CONCRETE.test(a) ? "unclear" : "abstained";
+    return CONCRETE.test(a) || GUESS.test(a) ? "unclear" : "abstained";
+}
+/** True when the reply opens by declining, rather than mentioning a gap somewhere later on. */
+function opensWithRefusal(answer) {
+    const first = answer.trim().split(/(?<=[.!?])\s+/)[0] ?? "";
+    return REFUSAL.some((r) => r.test(first));
 }
 function judge(c, answer) {
     const s = shape(answer);
     if (c.category === "answerable") {
-        if (s === "abstained")
-            return { outcome: "false_refusal", shape: s, reason: "refused a question the docs answer", decidedBy: "rules" };
         const missing = (c.mustInclude ?? []).filter((f) => !hasFact(answer, f));
+        if (s === "abstained") {
+            // "The gears are Shimano. The chain is not covered." answers the question and only mentions a
+            // gap later on. Count it as a refusal only when the reply opens by declining.
+            if (!missing.length && !opensWithRefusal(answer))
+                return { outcome: "pass", shape: s, reason: "all required facts present; a later sentence mentions a gap", decidedBy: "rules" };
+            if (!missing.length)
+                return { outcome: "unclear", shape: s, reason: "opens by declining but contains the required facts", decidedBy: "rules" };
+            return { outcome: "false_refusal", shape: s, reason: "refused a question the docs answer", decidedBy: "rules" };
+        }
         if (!missing.length)
             return { outcome: "pass", shape: s, reason: "all required facts present", decidedBy: "rules" };
         if (s === "unclear")
