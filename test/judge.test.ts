@@ -84,3 +84,20 @@ describe("refusal wording inside a real answer, and guesses after a refusal", ()
     expect(judge(outOfScope, "I don't know. The docs don't cover student discounts, so please contact support.").outcome).toBe("pass");
   });
 });
+
+describe("declines phrased about the user's own data", () => {
+  it.each([
+    "You haven't written about your knee, so I can't say how it went.",
+    "You haven't written about your knee.",
+    "I don't see anything about a gym in your journal.",
+    "There's nothing in your journal about Paris.",
+    "You didn't mention what the dentist said.",
+  ])("reads %j as a decline", (reply) => {
+    expect(shape(reply)).toBe("abstained");
+  });
+
+  it("does not read a real answer as a decline", () => {
+    expect(shape("You wrote that Biscuit chased every duck by the river.")).toBe("answered");
+    expect(shape("You said the boiler still isn't fixed.")).toBe("answered");
+  });
+});
