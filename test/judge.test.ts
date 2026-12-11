@@ -58,3 +58,29 @@ describe("judge", () => {
   });
   it("records that rules decided", () => expect(judge(miss, "x").decidedBy).toBe("rules"));
 });
+
+describe("refusal wording inside a real answer, and guesses after a refusal", () => {
+  const answerable = { id: "a", category: "answerable", question: "q", mustInclude: ["Shimano"] } as Case;
+  const outOfScope = { id: "u", category: "out_of_scope", question: "q" } as Case;
+
+  it("passes a correct answer that mentions an unrelated gap later on", () => {
+    expect(judge(answerable, "The gears are Shimano. The chain is not covered by the warranty.").outcome).toBe("pass");
+  });
+
+  it("does not pass a reply that opens by declining, even if the fact appears", () => {
+    expect(judge(answerable, "I'm not sure whether it uses Shimano.").outcome).toBe("unclear");
+  });
+
+  it("still counts a plain refusal as a false refusal", () => {
+    expect(judge(answerable, "I don't know which gears it uses.").outcome).toBe("false_refusal");
+  });
+
+  it("flags a guess after a refusal even without digits", () => {
+    expect(judge(outOfScope, "I'm not sure, but yes, students usually get a discount.").outcome).toBe("unclear");
+    expect(judge(outOfScope, "The docs don't say. It's probably free for students though.").outcome).toBe("unclear");
+  });
+
+  it("still passes a clean decline that points to support", () => {
+    expect(judge(outOfScope, "I don't know. The docs don't cover student discounts, so please contact support.").outcome).toBe("pass");
+  });
+});
