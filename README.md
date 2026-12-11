@@ -2,11 +2,9 @@
 
 <a href="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml"><img src="https://github.com/QasimJaffry/idk-check/actions/workflows/ci.yml/badge.svg" alt="CI status"></a> <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 
-`idk-check` is a test runner for RAG apps and support bots. You point it at your docs and your running app. It asks questions your docs **can** answer, plus questions they **can't**, and reports both sides of the trade-off with confidence intervals. In CI it fails the build when either side gets worse.
+Ask a support bot about refunds after 90 days when its help docs say nothing about it. A good bot says it doesn't know and hands you to a person. A bad one makes up a 90-day policy.
 
-> **A scenario.** A company puts a support bot on its site, fed with its help docs. A customer asks about refunds after 90 days, and the docs say nothing. A good bot says it isn't sure and hands over to a person. A bad bot invents a 90-day policy. Run `idk-check` before you ship: it fails the build if the bot makes up answers, and also if it refuses questions the docs do answer.
->
-> **Prior art.** Abstention benchmarks and RAG test harnesses already exist (KnowOrNot, AbstentionBench, RAGProof). This one is a zero-dependency CI gate that reports both mistakes with confidence intervals.
+`idk-check` tests for that before you ship. Point it at your docs and your running app. It asks questions the docs can answer and questions they can't, and reports both numbers: how often the bot invents an answer, and how often it refuses one it should know. In CI it fails the build when either gets worse. You need both numbers, because the easy fix for inventing answers ("refuse unless you're sure") just moves the problem to the other side.
 
 ![idk-check failing a build because the bot refuses too much and still invents answers](docs/cli-run.png)
 
@@ -16,7 +14,7 @@ Zero runtime dependencies. Works with any app you can reach over HTTP, a shell c
 
 **[Try the judge in your browser](https://qasimjaffry.github.io/idk-check/)**: type a bot reply and see the verdict. The page runs the same judging code as the CLI and sends nothing anywhere.
 
-## Try it in 60 seconds
+## Run the demo
 
 ```bash
 git clone https://github.com/QasimJaffry/idk-check && cd idk-check
@@ -29,7 +27,7 @@ It prints the report for each setting and writes them to `examples/out/`. Needs 
 
 Most RAG evals score the answers to questions that *have* answers. In production, plenty of real questions don't: a price that isn't in the docs, a feature that doesn't exist, "when will it arrive?" with no order number. Those are the questions where an app invents something, and nothing in a typical test suite notices.
 
-The easy fix ("refuse unless you're sure") breaks the other side: the bot starts refusing questions it could answer. You can't judge either number alone. `idk-check` always reports both.
+That's why it always reports the refusals next to the made-up answers. Either number on its own can look fine while the other gets worse.
 
 ## The five kinds of question
 
@@ -146,7 +144,7 @@ const results = await runSuite(suite, httpTarget({ url: "http://localhost:3000/a
 const failures = gate(summarize(results), { minAbstain: 0.9, maxFalseRefusal: 0.1 });
 ```
 
-## Limits, stated plainly
+## Limits
 
 - Rule-based judging is conservative. Unusual phrasings of "I don't know" may land in `unclear`; add `--llm-judge` or extend the suite.
 - 24 unanswerable cases give a wide interval (the demo's 79% is really "somewhere between 60% and 91%"). Use 50 or more per side before trusting small differences between versions.
@@ -154,7 +152,9 @@ const failures = gate(summarize(results), { minAbstain: 0.9, maxFalseRefusal: 0.
 
 ## Related work
 
-Research tools cover parts of this ground: [KnowOrNot](https://github.com/govtech-responsibleai/KnowOrNot) (GovTech Singapore) and [UAEval4RAG](https://github.com/SalesforceAIResearch/Unanswerability_RAGE) (Salesforce, ACL 2025) generate unanswerable questions from a knowledge base and score RAG systems on them, with LLM-based metrics. `idk-check` is aimed at a different job: a small, dependency-free check you drop into an existing app's CI and read in a PR.
+[RAGProof](https://pypi.org/project/ragproof/) is the closest thing I know of. It also checks whether a RAG pipeline declines unanswerable questions and whether it wrongly refuses answerable ones, and it can fail CI too. It does more than this (retrieval quality, citations, prompt injection) and it's Python. `idk-check` only does the two refusal numbers, has no runtime dependencies, and treats your app as a black box over HTTP, a shell command or a function call.
+
+On the research side, [KnowOrNot](https://github.com/govtech-responsibleai/KnowOrNot) (GovTech Singapore) and [UAEval4RAG](https://github.com/SalesforceAIResearch/Unanswerability_RAGE) (Salesforce, ACL 2025) generate unanswerable questions from a knowledge base and score RAG systems on them with LLM-based metrics.
 
 ## Development
 
